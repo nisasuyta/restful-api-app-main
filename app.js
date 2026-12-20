@@ -7,6 +7,7 @@ const logger = require('./middlewares/logger');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 
 const PelatihanRoutes = require('./routes/PelatihanRoutes');
+const AuthRoutes = require('./routes/AuthRoutes');
 // const fakultasRoutes = require('./routes/fakultasRoutes');
 const LembagaRoutes = require('./routes/LembagaRoutes');
 
@@ -27,6 +28,7 @@ app.get('/', (req, res) => {
 });
 
 // ---------- Route per modul ----------
+app.use('/auth', AuthRoutes);
 app.use('/Pelatihan', PelatihanRoutes);
 // app.use('/fakultas', fakultasRoutes);
 app.use('/Lembaga', LembagaRoutes);

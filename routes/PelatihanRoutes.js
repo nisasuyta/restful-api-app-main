@@ -1,12 +1,15 @@
 const express = require('express');
 const router = express.Router();
+
 const PelatihanController = require('../controllers/PelatihanControllers');
-const cekApiKey = require('../middlewares/cekApiKey');
+const verifyToken = require('../middlewares/verifyToken');
+const cekRole = require('../middlewares/cekRole');
 
 router.get('/', PelatihanController.getAll);
 router.get('/:id', PelatihanController.getById);
-router.post('/', cekApiKey, PelatihanController.create);
-router.put('/:id', cekApiKey, PelatihanController.update);
-router.delete('/:id', cekApiKey, PelatihanController.remove);
+
+router.post('/', verifyToken, PelatihanController.create);
+router.put('/:id', verifyToken, PelatihanController.update);
+router.delete('/:id', verifyToken, cekRole('admin'), PelatihanController.remove);
 
 module.exports = router;
