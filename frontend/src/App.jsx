@@ -1,3 +1,6 @@
+import PendaftaranSaya from "./PendaftaranSaya";
+import KatalogPelatihan from "./KatalogPelatihan";
+import Register from "./Register";
 import Dashboard from "./Dashboard";
 import Login from "./Login";
 import { useEffect, useState } from "react";
@@ -10,8 +13,9 @@ function Navbar() {
       <Link to="/" className="brand">PelatihanKerja</Link>
       <div className="nav-links">
         <Link to="/pelatihan">Pelatihan</Link>
-        <Link to="/pendaftaran">Pendaftaran</Link>
+        <Link to="/pendaftaran">Buat Akun</Link>
         <Link to="/form-data">Tambah Data</Link>
+        <Link to="/pendaftaran-saya">Pendaftaran Saya</Link>
         <Link to="/login">Login</Link>
       </div>
       <span className="nim">NPM: 2428240150</span>
@@ -224,12 +228,13 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Beranda />} />
-        <Route path="/pelatihan" element={<HalamanPelatihan />} />
-        <Route path="/pendaftaran" element={<FormPendaftaran />} />
+        <Route path="/pelatihan" element={<KatalogPelatihan />} />
+        <Route path="/pendaftaran" element={<Register />} />
         <Route path="/form-data" element={<FormDataPelatihan />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="*" element={<main className="container"><h1>Halaman tidak ditemukan</h1><Link to="/">Kembali</Link></main>} />
+      <Route path="/pendaftaran-saya" element={<PendaftaranSaya />} />
       </Routes>
     </BrowserRouter>
   );
