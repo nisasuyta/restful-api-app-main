@@ -2,8 +2,47 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import api, { getPelatihan } from "./api";
 
+function tanggalIndonesia(tanggal) {
+  if (!tanggal) return "-";
+
+  return new Date(`${tanggal}T00:00:00`).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function sudahKedaluwarsa(item) {
+  if (!item.jadwal?.selesai) return false;
+
+  const sekarang = new Date();
+  sekarang.setHours(0, 0, 0, 0);
+
+  const akhir = new Date(`${item.jadwal.selesai}T00:00:00`);
+
+  return !Number.isNaN(akhir.getTime()) && akhir < sekarang;
+}
+
+
+function statusPelatihan(item) {
+  if (!item.jadwal?.mulai || !item.jadwal?.selesai) {
+    return "Tanggal belum lengkap";
+  }
+
+  const hariIni = new Date();
+  hariIni.setHours(0, 0, 0, 0);
+
+  const mulai = new Date(`${item.jadwal.mulai}T00:00:00`);
+  const selesai = new Date(`${item.jadwal.selesai}T00:00:00`);
+
+  if (selesai < hariIni) return "Kedaluwarsa";
+  if (mulai > hariIni) return "Akan Datang";
+  return "Sedang Berlangsung";
+}
+
 function KatalogPelatihan() {
   const navigate = useNavigate();
+
   const [data, setData] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -37,6 +76,11 @@ function KatalogPelatihan() {
       return;
     }
 
+    if (sudahKedaluwarsa(item)) {
+      setError("Masa pendaftaran pelatihan sudah berakhir.");
+      return;
+    }
+
     if (!window.confirm(`Daftar pelatihan ${item.judul}?`)) return;
 
     setMessage("");
@@ -56,6 +100,10 @@ function KatalogPelatihan() {
     }
   }
 
+  const pelatihanAktif = data.filter(
+    item => !sudahKedaluwarsa(item)
+  );
+
   return (
     <main className="container">
       <h1>Program Pelatihan Kerja</h1>
@@ -67,12 +115,38 @@ function KatalogPelatihan() {
       {error && <p className="error">{error}</p>}
       {loading && <p>Memuat pelatihan...</p>}
 
+      {!loading && pelatihanAktif.length === 0 && (
+        <p>Belum ada pelatihan yang tersedia saat ini.</p>
+      )}
+
       <div className="grid">
-        {data.map(item => (
+        {pelatihanAktif.map(item => (
           <article className="card" key={item._id}>
             <span className="tag">{item.bidang}</span>
             <h2>{item.judul}</h2>
+
             <p>Kode: {item.kodePelatihan}</p>
+            <div className="status-row">
+              <span>Status Pelatihan</span>
+              <span className={`status-badge ${
+                statusPelatihan(item) === "Akan Datang"
+                  ? "status-upcoming"
+                  : "status-running"
+              }`}>
+                {statusPelatihan(item)}
+              </span>
+            </div>
+
+            <p>
+              <strong>Tanggal Mulai:</strong>{" "}
+              {tanggalIndonesia(item.jadwal?.mulai)}
+            </p>
+
+            <p>
+              <strong>Tanggal Selesai:</strong>{" "}
+              {tanggalIndonesia(item.jadwal?.selesai)}
+            </p>
+
             <p>Kuota tersedia: {item.kuota} peserta</p>
 
             <button
@@ -80,7 +154,11 @@ function KatalogPelatihan() {
               disabled={item.kuota <= 0}
               onClick={() => daftar(item)}
             >
-              {!token ? "Login untuk Mendaftar" : "Daftar Pelatihan"}
+              {!token
+                ? "Login untuk Mendaftar"
+                : item.kuota <= 0
+                  ? "Kuota Habis"
+                  : "Daftar Pelatihan"}
             </button>
           </article>
         ))}

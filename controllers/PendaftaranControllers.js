@@ -2,6 +2,22 @@ const mongoose = require('mongoose');
 const Pendaftaran = require('../models/PendaftaranModel');
 const Pelatihan = require('../models/PelatihanModel');
 
+function tanggalHariIni() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+
+  const nilai = {};
+  parts.forEach(part => {
+    nilai[part.type] = part.value;
+  });
+
+  return `${nilai.year}-${nilai.month}-${nilai.day}`;
+}
+
 exports.daftar = async (req, res) => {
   const { pelatihanId } = req.body;
 
@@ -22,6 +38,28 @@ exports.daftar = async (req, res) => {
     });
   }
 
+  const item = await Pelatihan.findById(pelatihanId);
+
+  if (!item) {
+    return res.status(404).json({
+      message: 'Pelatihan tidak ditemukan.'
+    });
+  }
+
+  const selesai = item.jadwal?.selesai;
+
+  if (!selesai) {
+    return res.status(400).json({
+      message: 'Tanggal selesai pelatihan belum ditentukan.'
+    });
+  }
+
+  if (selesai < tanggalHariIni()) {
+    return res.status(410).json({
+      message: 'Pendaftaran ditutup karena masa pelatihan sudah berakhir.'
+    });
+  }
+
   const pelatihan = await Pelatihan.findOneAndUpdate(
     { _id: pelatihanId, kuota: { $gt: 0 } },
     { $inc: { kuota: -1 } },
@@ -29,10 +67,8 @@ exports.daftar = async (req, res) => {
   );
 
   if (!pelatihan) {
-    const ada = await Pelatihan.exists({ _id: pelatihanId });
-
-    return res.status(ada ? 400 : 404).json({
-      message: ada ? 'Kuota pelatihan sudah habis.' : 'Pelatihan tidak ditemukan.'
+    return res.status(409).json({
+      message: 'Kuota pelatihan sudah habis.'
     });
   }
 

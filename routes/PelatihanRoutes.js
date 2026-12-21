@@ -6,6 +6,7 @@ const verifyToken = require('../middlewares/verifyToken');
 const cekRole = require('../middlewares/cekRole');
 
 router.get('/', PelatihanController.getAll);
+router.get('/next-code', verifyToken, PelatihanController.getNextCode);
 router.get('/:id', PelatihanController.getById);
 
 router.post('/', verifyToken, PelatihanController.create);
